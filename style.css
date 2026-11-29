@@ -1,0 +1,321 @@
+/* =========================================================
+   RENKLER ve ÖLÇÜLER (hepsi burada, buradan değiştir)
+   ========================================================= */
+:root {
+  /* Sayfa ve pencere */
+  --page-bg: #f1f3f4;
+  --window-bg: #ffffff;
+
+  /* Piksel çerçeve */
+  --border: #202124;          /* çerçeve rengi */
+  --shadow: #b8bcc2;          /* çerçevenin altındaki gölge */
+  --px: 4px;                  /* büyük çerçeve kalınlığı (pencere, büyük alan) */
+  --px-sm: 2px;               /* küçük çerçeve kalınlığı (sekme, butonlar) */
+
+  /* Sekme şeridi ve sekmeler */
+  --strip-bg: #dee1e6;
+  --tab-bg: #cfd3da;
+  --tab-hover-bg: #e3e6ea;
+  --tab-text: #3c4043;
+  --tab-active-text: #202124;
+  --tab-icon-bg: #9aa0a6;
+
+  /* Butonlar */
+  --accent: #1a73e8;
+  --accent-bg: #e8f0fe;
+  --accent-bg-hover: #d2e3fc;
+  --plus-text: #3c4043;
+
+  /* Boş alan ("Resim seç" kocaman yazısı) */
+  --empty-text: #5f6368;
+  --empty-bg: #f8f9fa;
+  --empty-bg-hover: #f1f3f4;
+
+
+    /* "Resmi kapat" butonu */
+  --danger: #d93025;
+  --danger-bg: #fce8e6;
+  --danger-bg-hover: #fad2cf;
+}
+
+
+/* ---------- Genel ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page-bg);
+  font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+
+/* ---------- Tarayıcı penceresi ---------- */
+.browser {
+  position: fixed;
+  left: 24px;
+  top: 24px;
+  width: 65vw;
+  max-width: calc(100vw - 48px);
+  height: 65vh;
+  min-height: 360px;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  background: var(--window-bg);
+
+  /* Piksel çerçeve: köşeleri kesik 4 kenar + alt gölge */
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--border),
+    0 var(--px) 0 0 var(--border),
+    calc(-1 * var(--px)) 0 0 0 var(--border),
+    var(--px) 0 0 0 var(--border),
+    0 calc(var(--px) * 2) 0 0 var(--shadow);
+}
+
+
+/* ---------- Sekme şeridi ---------- */
+.tab-strip {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 8px 8px 0;
+  background: var(--strip-bg);
+}
+
+.tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--px-sm) * 3);
+  min-width: 0;
+  padding: var(--px-sm) var(--px-sm) 0;   /* çerçeve taşması için boşluk */
+  overflow-x: auto;
+  scrollbar-width: none;                  /* kaydırma çubuğunu gizle */
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tek bir sekme (açık olmayan: kısa, dört kenarı çerçeveli) */
+.tab {
+  flex: 0 1 200px;
+  min-width: 70px;
+  height: 30px;
+  margin-bottom: var(--px-sm);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--tab-text);
+  background: var(--tab-bg);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    0 var(--px-sm) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+}
+
+.tab:hover {
+  background: var(--tab-hover-bg);
+}
+
+/* Açık sekme: biraz uzun, altı açık, sayfayla birleşir */
+.tab.active {
+  height: 34px;
+  margin-bottom: 0;
+  color: var(--tab-active-text);
+  background: var(--window-bg);
+
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+}
+
+/* Sekmedeki küçük resim (favicon gibi) */
+.tab-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  object-fit: cover;
+  background: var(--tab-icon-bg);
+}
+
+/* Sekmedeki yazı: uzunsa ... ile kesilir */
+.tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+/* + butonu */
+.new-tab {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0 0 var(--px-sm) 4px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--plus-text);
+  background: var(--tab-bg);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    0 var(--px-sm) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+}
+
+.new-tab:hover {
+  background: var(--tab-hover-bg);
+}
+
+
+/* ---------- Sayfa alanı ---------- */
+.content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  background: var(--window-bg);
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* "Resim seç": resim varken resmin altında küçük pikselli buton */
+.pick {
+  flex: none;
+  align-self: center;
+  margin-top: 14px;
+  width: 30%;
+  padding: 8px 22px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-radius: 0;
+  cursor: pointer;
+  user-select: none;
+
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    0 var(--px-sm) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+
+      align-self: center;
+  margin-top: 14px;
+}
+
+.pick:hover {
+  background: var(--accent-bg-hover);
+}
+/* "Resim seç" ve "Resmi kapat" butonlarının durduğu satır */
+.actions {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+/* "Resmi kapat" butonu */
+.close-btn {
+  flex: none;
+  align-self: center;
+  margin-top: 14px;
+  padding: 8px 22px;
+  width: 30%;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  user-select: none;
+
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    0 var(--px-sm) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+}
+
+.close-btn:hover {
+  background: var(--danger-bg-hover);
+}
+
+
+/* ---------- Henüz resim yokken ---------- */
+.content.empty .stage {
+  display: none;
+}
+
+.content.empty .actions {
+  flex: 1;
+  margin: 0;
+}
+
+.content.empty .close-btn {
+  display: none;
+}
+
+/* "Resim seç" tüm alanı kaplayan kocaman yazı olur */
+.content.empty .pick {
+  flex: 1;
+  align-self: stretch;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  font-weight: 400;
+  color: var(--empty-text);
+  background: var(--empty-bg);
+
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--border),
+    0 var(--px) 0 0 var(--border),
+    calc(-1 * var(--px)) 0 0 0 var(--border),
+    var(--px) 0 0 0 var(--border);
+}
+
+.content.empty .pick:hover {
+  background: var(--empty-bg-hover);
+}

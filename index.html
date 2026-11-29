@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Goldman:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+
+    <!-- Tarayıcı penceresi (ekranın yaklaşık %65'i) -->
+    <div class="browser" id="browser">
+
+        <!-- Üstteki sekme şeridi -->
+        <div class="tab-strip">
+            <div class="tabs" id="tabs"></div>
+            <button class="new-tab" id="newTab" title="Yeni resim seç">+</button>
+        </div>
+
+        <!-- Sayfa alanı -->
+        <div class="content empty" id="content">
+            <!-- Seçilen resim -->
+            <div class="stage">
+                <img id="previewImg" alt="Seçilen resim" hidden>
+            </div>
+
+            <!-- Resim seçme yazısı: ilk başta kocaman, resim gelince altına kayar -->
+            <div class="actions">
+                <label class="pick" for="imageInput">Resim seç</label>
+                <button class="close-btn" id="closeBtn" type="button">Resmi kapat</button>
+            </div>
+            <input type="file" id="imageInput" accept="image/*" hidden>
+
+        </div>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
