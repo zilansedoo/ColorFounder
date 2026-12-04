@@ -11,34 +11,91 @@
 </head>
 
 <body>
+      <header class="site-header">
+    <!-- header içeriği buraya -->
+  </header>
 
 
-    <!-- Tarayıcı penceresi (ekranın yaklaşık %65'i) -->
-    <div class="browser" id="browser">
+
+ <main class="page">
+
+    <!-- Üstte yan yana iki pencere -->
+    <div class="top-row">
+
+      <!-- Tarayıcı penceresi: resim seçme -->
+      <div class="browser" id="browser">
 
         <!-- Üstteki sekme şeridi -->
         <div class="tab-strip">
-            <div class="tabs" id="tabs"></div>
-            <button class="new-tab" id="newTab" title="Yeni resim seç">+</button>
+          <div class="tabs" id="tabs"></div>
+          <button class="new-tab" id="newTab" title="Yeni resim seç">+</button>
         </div>
 
         <!-- Sayfa alanı -->
         <div class="content empty" id="content">
-            <!-- Seçilen resim -->
-            <div class="stage">
-                <img id="previewImg" alt="Seçilen resim" hidden>
-            </div>
+          <!-- Seçilen resim -->
+          <div class="stage">
+            <img id="previewImg" alt="Seçilen resim" hidden>
+          </div>
 
-            <!-- Resim seçme yazısı: ilk başta kocaman, resim gelince altına kayar -->
-            <div class="actions">
-                <label class="pick" for="imageInput">Resim seç</label>
-                <button class="close-btn" id="closeBtn" type="button">Resmi kapat</button>
-            </div>
-            <input type="file" id="imageInput" accept="image/*" hidden>
-
+          <!-- Resim seçme yazısı: ilk başta kocaman, resim gelince altına kayar -->
+          <div class="actions">
+            <label class="pick" for="imageInput">Resim seç</label>
+            <button class="close-btn" id="closeBtn" type="button">Resmi kapat</button>
+          </div>
+          <input type="file" id="imageInput" accept="image/*" hidden>
         </div>
 
+      </div>
+
+      <!-- Sağ kutu: kullanıcının sahip olduğu boyalar -->
+      <div class="paint-box" id="paintBox">
+        <div class="box-header">Boyalarım</div>
+
+        <div class="box-body">
+          <h3 class="box-label">Boya türü</h3>
+          <div class="chip-row" id="typeChips"></div>
+
+          <h3 class="box-label">Elimdeki renkler</h3>
+          <div class="chip-grid" id="paintChips"></div>
+
+          <p class="paint-hint" id="paintHint"></p>
+        </div>
+      </div>
+
     </div>
+
+    <!-- Alt kutu: resimden seçilen renkler ve karışım formülleri -->
+    <section class="results" id="results">
+      <div class="box-header results-header">
+        <span>Seçilen renkler</span>
+        <label class="ml-field">
+          Toplam karışım
+          <input type="number" id="mlInput" value="10" min="1" max="500">
+          ml
+        </label>
+      </div>
+
+      <div class="box-body">
+        <div class="card-grid" id="cardGrid"></div>
+        <p class="empty-note" id="emptyNote">Resmin üstünde bir yere çift tıklayarak renk seç.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Alt kısım (içeriği sonra eklenecek) -->
+  <footer class="site-footer">
+    <!-- footer içeriği buraya -->
+  </footer>
+
+  <!-- Resmin üstüne gelince fare yanında görünen renk bilgisi -->
+  <div class="hover-tip" id="hoverTip" hidden>
+    <span class="swatch" id="tipSwatch"></span>
+    <span id="tipText"></span>
+  </div>
+
+
     <script src="script.js"></script>
 </body>
 
