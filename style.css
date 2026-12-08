@@ -4,24 +4,28 @@
 :root {
   /* Sayfa ve pencere */
   --page-bg: #f1f3f4;
-  --window-bg: #ffffff;
+  --window-bg: #dfe4f7;
 
   /* Piksel çerçeve */
-  --border: #202124;          /* çerçeve rengi */
-  --shadow: #b8bcc2;          /* çerçevenin altındaki gölge */
-  --px: 4px;                  /* büyük çerçeve kalınlığı (pencere, büyük alan) */
-  --px-sm: 2px;               /* küçük çerçeve kalınlığı (sekme, butonlar) */
+  --border: #020445;
+  /* çerçeve rengi */
+  --shadow: #697e9d;
+  /* çerçevenin altındaki gölge */
+  --px: 5px;
+  /* büyük çerçeve kalınlığı (pencere, büyük alan) */
+  --px-sm: 3px;
+  /* küçük çerçeve kalınlığı (sekme, butonlar) */
 
   /* Sekme şeridi ve sekmeler */
-  --strip-bg: #dee1e6;
-  --tab-bg: #cfd3da;
-  --tab-hover-bg: #e3e6ea;
-  --tab-text: #3c4043;
-  --tab-active-text: #202124;
-  --tab-icon-bg: #9aa0a6;
+  --strip-bg: #fffffff3;
+  --tab-bg: #b6c4f8;
+  --tab-hover-bg: #7598c5;
+  --tab-text: #000d34;
+  --tab-active-text: #000d34;
+  --tab-icon-bg: #000462;
 
   /* Butonlar */
-  --accent: #1a73e8;
+  --accent: #0a3a7a;
   --accent-bg: #e8f0fe;
   --accent-bg-hover: #d2e3fc;
   --plus-text: #3c4043;
@@ -32,13 +36,13 @@
   --empty-bg-hover: #f1f3f4;
 
 
-    /* "Resmi kapat" butonu */
+  /* "Resmi kapat" butonu */
   --danger: #d93025;
   --danger-bg: #fce8e6;
   --danger-bg-hover: #fad2cf;
 
 
-    /* Boyalarım kutusu */
+  /* Boyalarım kutusu */
   --chip-bg: #f8f9fa;
   --chip-hover-bg: #eceef1;
   --hint-text: #5f6368;
@@ -48,14 +52,19 @@
 /* ---------- Genel ---------- */
 * {
   box-sizing: border-box;
+  font-family: "Goldman", sans-serif;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-    display: flex;
+  display: flex;
   flex-direction: column;
-  background: var(--page-bg);
+  background-image: url("naturee.gif");
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
   font-family: "Segoe UI", Roboto, system-ui, sans-serif;
 }
 
@@ -71,13 +80,44 @@ body {
   display: flex;
   align-items: center;
   padding: 0 24px;
-  background: var(--strip-bg);
+  background: var(--tab-bg);
 }
 
 .site-header {
   min-height: 64px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   border-bottom: var(--px) solid var(--border);
+  gap: 2vw;
+
 }
+
+.header-logo {
+  text-decoration: none;
+  text-align: center;
+}
+
+.header-logo h1 {
+  margin: 0;
+  color: var(--border);
+}
+
+.header-logo h1:hover {
+  color: var(--accent);
+}
+
+.header-link {
+  text-decoration: none;
+  font-size: 14px;
+  color: var(--border);
+}
+
+.header-link:hover {
+  color: var(--accent)
+}
+
+
 
 .site-footer {
   min-height: 56px;
@@ -89,8 +129,8 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 40px;
-  padding: 32px 24px 48px;
+  gap: 50px;
+  padding: 50px 30px 48px;
 }
 
 /* Üstte yan yana: resim penceresi (%65) ve Boyalarım (%35) */
@@ -114,7 +154,7 @@ body {
 
 /* ---------- Tarayıcı penceresi ---------- */
 .browser {
-  
+
   height: 65vh;
   min-height: 360px;
 
@@ -151,9 +191,11 @@ body {
   align-items: flex-end;
   gap: calc(var(--px-sm) * 3);
   min-width: 0;
-  padding: var(--px-sm) var(--px-sm) 0;   /* çerçeve taşması için boşluk */
+  padding: var(--px-sm) var(--px-sm) 0;
+  /* çerçeve taşması için boşluk */
   overflow-x: auto;
-  scrollbar-width: none;                  /* kaydırma çubuğunu gizle */
+  scrollbar-width: none;
+  /* kaydırma çubuğunu gizle */
 }
 
 .tabs::-webkit-scrollbar {
@@ -293,13 +335,14 @@ body {
     calc(-1 * var(--px-sm)) 0 0 0 var(--border),
     var(--px-sm) 0 0 0 var(--border);
 
-      align-self: center;
+  align-self: center;
   margin-top: 14px;
 }
 
 .pick:hover {
   background: var(--accent-bg-hover);
 }
+
 /* "Resim seç" ve "Resmi kapat" butonlarının durduğu satır */
 .actions {
   flex: none;
@@ -496,20 +539,7 @@ body {
   color: var(--hint-text);
 }
 
-/* Dar ekranda iki kutu alt alta dizilir */
-@media (max-width: 900px) {
-  .browser {
-    position: absolute;
-  }
 
-  .paint-box {
-    position: absolute;
-    left: 24px;
-    top: calc(24px + 65vh + 40px);
-    height: auto;
-    min-height: 0;
-  }
-}
 
 
 
@@ -528,6 +558,9 @@ body {
 .hover-tip {
   position: fixed;
   z-index: 10;
+  width: max-content;
+  /* yazı kenara yakınken bile alt satıra kırılmasın */
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -695,16 +728,7 @@ body {
   font-size: 12px;
 }
 
-/* Dar ekranda alt kutu, alt alta dizilen iki pencerenin de altında kalır */
-@media (max-width: 900px) {
-  .paint-box {
-    height: 480px;
-  }
 
-  .results {
-    margin-top: calc(24px + 65vh + 40px + 480px + 40px);
-  }
-}
 
 /* =========================================================
    Eksik boya önerisi (kartın altındaki kırmızı kutu)
@@ -736,6 +760,15 @@ body {
   font-size: 12px;
 }
 
+/* Önerilen boyalar yan yana, sığmazsa alt satıra geçer */
+.suggest-paints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
 .suggest-paint,
 .suggest-result {
   display: flex;
@@ -743,9 +776,174 @@ body {
   gap: 6px;
 }
 
+.suggest-result {
+  margin: 0;
+  font-size: 12px;
+}
+
 /* Önerilen karışımın küçük renk örneği */
 .mini-swatch {
   width: 12px;
   height: 12px;
   border: 2px solid var(--danger);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================================
+   nasıl kullanılır sayfası
+   ========================================================= */
+
+
+
+/* Bulunulan sayfanın bağlantısı vurgulanır */
+.header-links a[aria-current="page"] {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.doc-intro {
+  margin: 0 0 40px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--tab-text);
+}
+
+/* Dört bölüm: 2 x 2 ızgara (dar ekranda alt alta) */
+.doc-grid {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 32px;
+}
+
+/* Her bölüm bir pencere */
+.doc-win {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tab-text);
+  background: var(--window-bg);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--border),
+    0 var(--px) 0 0 var(--border),
+    calc(-1 * var(--px)) 0 0 0 var(--border),
+    var(--px) 0 0 0 var(--border),
+    0 calc(var(--px) * 2) 0 0 var(--shadow);
+}
+
+.doc-win>.box-header {
+  margin: 0;
+}
+
+.doc-win .box-body {
+  overflow: visible;
+  padding: 18px;
+}
+
+.doc-win p {
+  margin: 0 0 8px;
+}
+
+.doc-win p:last-child {
+  margin-bottom: 0;
+}
+
+/* Sarı not alanı (bilgilerin saklanması) */
+.doc-win.note {
+  background: var(--note-bg);
+}
+
+.doc-win.note>.box-header {
+  background: var(--note-strip);
+}
+
+/* ---------- Adım listesi ---------- */
+.step-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step-list li {
+  position: relative;
+  min-height: 30px;
+  padding-left: 44px;
+  counter-increment: step;
+}
+
+.step-list li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--window-bg);
+  background: var(--accent);
+}
+
+.step-list strong {
+  display: block;
+  color: var(--tab-active-text);
+}
+
+
+
+/* ---------- Adım listesi ---------- */
+.step-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step-list li {
+  position: relative;
+  min-height: 30px;
+  padding-left: 44px;
+  counter-increment: step;
+}
+
+.step-list li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--window-bg);
+  background: var(--accent);
+}
+
+.step-list strong {
+  display: block;
+  color: var(--tab-active-text);
 }

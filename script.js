@@ -1,37 +1,95 @@
 /* =========================================================
-   Resim seçme kutusu: tarayıcı sekmeleri gibi çalışır
-   - Her resim ayrı bir sekmede açılır
-   - "Resim seç" yeni resim ekler, "Resmi kapat" açık resmi kapatır
+   Renk Tarifi
+   1) Resim sekmeleri
+   2) Boyalarım kutusu
+   3) Resimden renk seçme ve karışım formülü
    ========================================================= */
 
 
-/* ---------- Sayfa elemanları ---------- */
-const imageInput = document.getElementById("imageInput");
-const previewImg = document.getElementById("previewImg");
-const content = document.getElementById("content");
-const tabsBox = document.getElementById("tabs");
-const newTabBtn = document.getElementById("newTab");
-const closeBtn = document.getElementById("closeBtn");
+/* =========================================================
+   AYARLAR
+   ========================================================= */
+const MAX_PARTS = 8;       // bir formülde en fazla toplam kaç parça
+const MAX_PIGMENTS = 5;    // bir formülde en fazla kaç farklı boya
+const MIX_OFFSET = 12;     // karışım hesabında logaritmanın sıfıra düşmesini önler
+const SAMPLE_SIZE = 5;     // tıklanan noktanın çevresinden okunan karenin kenarı (piksel)
+const WEAK_MATCH = 50;     // karışım bu farktan uzaksa "başka boya al" önerisi çıkar
+const MIN_GAIN = 10;       // öneri, farkı en az bu kadar azaltmalı
+
+const PAINT_TYPES = ["Akrilik", "Yağlı boya"];
+
+const PAINTS = [
+  { id: "white",      name: "Beyaz",       hex: "#f5f5f0" },
+  { id: "black",      name: "Siyah",       hex: "#000000" },
+  { id: "red",        name: "Kırmızı",     hex: "#c81e23" },
+  { id: "yellow",     name: "Sarı",        hex: "#fac814" },
+  { id: "blue",       name: "Mavi",        hex: "#1f4fb0" },
+  { id: "lightblue",  name: "Açık mavi",   hex: "#5aa0dc" },
+  { id: "green",      name: "Yeşil",       hex: "#1e8c3c" },
+  { id: "lightgreen", name: "Açık yeşil",  hex: "#82c846" },
+  { id: "orange",     name: "Turuncu",     hex: "#f08020" },
+  { id: "purple",     name: "Mor",         hex: "#6a2a8c" },
+  { id: "brown",      name: "Kahverengi",  hex: "#5a3a22" },
+  { id: "pink",       name: "Pembe",       hex: "#f08cb4" }
+].map(paint => ({ ...paint, rgb: hexToRgb(paint.hex) }));
+
+/* =========================================================
+   SAYFA ELEMANLARI
+   ========================================================= */
+const $ = id => document.getElementById(id);
+
+const imageInput = $("imageInput");
+const previewImg = $("previewImg");
+const content = $("content");
+const tabsBox = $("tabs");
+const newTabBtn = $("newTab");
+const closeBtn = $("closeBtn");
+
+const typeChips = $("typeChips");
+const paintChips = $("paintChips");
+const paintHint = $("paintHint");
+
+const hoverTip = $("hoverTip");
+const tipSwatch = $("tipSwatch");
+const tipText = $("tipText");
+const cardGrid = $("cardGrid");
+const emptyNote = $("emptyNote");
+const mlInput = $("mlInput");
+
+// Resimden renk okumak için küçük bir tuval
+const sampleCanvas = document.createElement("canvas");
+const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
 
 
-/* ---------- Durum (state) ---------- */
+/* =========================================================
+   DURUM (state)
+   ========================================================= */
 let images = [];            // her eleman: { name, image }
 let activeIndex = -1;       // açık sekmenin sırası (-1 = hiç resim yok)
-let selectedImage = null;   // o an açık olan resim (sonraki adımlarda kullanılacak)
+let selectedImage = null;   // o an açık olan resim
+
+let paintType = PAINT_TYPES[0];   // seçili boya türü
+let myPaints = [];                // seçili boyaların id'leri
+
+let pickedColors = [];      // resimden seçilen renkler: [r, g, b]
+let comboCache = null;      // elindeki boyalarla yapılabilecek tüm karışımlar
+let candidateCache = {};    // elindekilere bir boya daha eklenirse yapılabilecek karışımlar
+let tipFlashUntil = 0;      // "eklendi" yazısının görüneceği son an
 
 
-/* ---------- Resim ekle / seç / kapat ---------- */
+/* =========================================================
+   1) RESİM SEKMELERİ
+   ========================================================= */
 
 // Dosyadan yeni bir resim yükleyip yeni sekme olarak açar
 function addImage(file) {
   const image = new Image();
 
-  image.onload = function () {
-    images.push({ name: file.name, image: image });
+  image.onload = () => {
+    images.push({ name: file.name, image });
     activeIndex = images.length - 1;
     render();
   };
-
   image.src = URL.createObjectURL(file);
 }
 
@@ -47,18 +105,11 @@ function closeActiveImage() {
 
   URL.revokeObjectURL(images[activeIndex].image.src);   // hafızayı boşalt
   images.splice(activeIndex, 1);
-
-  if (images.length === 0) {
-    activeIndex = -1;                                    // hiç resim kalmadı
-  } else {
-    activeIndex = Math.min(activeIndex, images.length - 1);
-  }
+  activeIndex = images.length ? Math.min(activeIndex, images.length - 1) : -1;
 
   render();
 }
 
-
-/* ---------- Ekranı durumdan çiz ---------- */
 function render() {
   drawTabs();
   drawPreview();
@@ -66,46 +117,40 @@ function render() {
 
 // Resmi göster; resim yoksa kocaman "Resim seç" ekranına dön
 function drawPreview() {
-  if (activeIndex === -1) {
-    selectedImage = null;
-    previewImg.hidden = true;
+  selectedImage = activeIndex === -1 ? null : images[activeIndex].image;
+
+  if (selectedImage) {
+    previewImg.src = selectedImage.src;
+  } else {
     previewImg.removeAttribute("src");
-    content.classList.add("empty");
-    return;
   }
 
-  selectedImage = images[activeIndex].image;
-  previewImg.src = selectedImage.src;
-  previewImg.hidden = false;
-  content.classList.remove("empty");   // yazı resmin altına kayar
+  previewImg.hidden = !selectedImage;
+  content.classList.toggle("empty", !selectedImage);   // resim varsa yazı resmin altına kayar
 }
 
 // Sekmeleri baştan çiz
 function drawTabs() {
-  tabsBox.innerHTML = "";
-
   // Henüz resim yoksa boş bir "Yeni sekme" göster
   if (images.length === 0) {
-    tabsBox.appendChild(createTab("Yeni sekme", null, true, null));
+    tabsBox.replaceChildren(createTab("Yeni sekme", null, true, null));
     return;
   }
 
-  images.forEach(function (item, i) {
-    const tab = createTab(item.name, item.image.src, i === activeIndex, function () {
-      selectImage(i);
-    });
-    tabsBox.appendChild(tab);
-  });
+  tabsBox.replaceChildren(...images.map((item, i) =>
+    createTab(item.name, item.image.src, i === activeIndex, () => selectImage(i))
+  ));
 
   // Açık sekme görünür kalsın
   tabsBox.querySelector(".active").scrollIntoView({ inline: "nearest", block: "nearest" });
 }
 
-// Tek bir sekme elemanı oluşturur
+// Tek bir sekme elemanı: küçük resim + dosya adı
 function createTab(title, iconSrc, isActive, onClick) {
   const tab = document.createElement("button");
   tab.className = "tab" + (isActive ? " active" : "");
   tab.title = title;
+  tab.onclick = onClick;
 
   const icon = document.createElement(iconSrc ? "img" : "span");
   icon.className = "tab-icon";
@@ -115,119 +160,42 @@ function createTab(title, iconSrc, isActive, onClick) {
   label.className = "tab-title";
   label.textContent = title;
 
-  tab.appendChild(icon);
-  tab.appendChild(label);
-
-  if (onClick) tab.onclick = onClick;
+  tab.append(icon, label);
   return tab;
 }
 
 
-/* ---------- Olaylar ---------- */
-imageInput.addEventListener("change", function (e) {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  addImage(file);
-  imageInput.value = "";   // aynı dosya tekrar seçilebilsin
-});
-
-newTabBtn.addEventListener("click", function () {
-  imageInput.click();
-});
-
-closeBtn.addEventListener("click", closeActiveImage);
-
-
-/* Sayfa açılınca ilk ekranı çiz */
-render();
-
-
-
-
-
-
-
-
 /* =========================================================
-   Boyalarım kutusu: kullanıcının elindeki boya türü ve renkler
+   2) BOYALARIM KUTUSU
    ========================================================= */
-
-/* ---------- Seçilebilecek boya türleri ve renkler ---------- */
-const PAINT_TYPES = ["Akrilik", "Yağlı boya"];
-
-const PAINTS = [
-  { id: "white",    name: "Titanyum beyazı",   hex: "#f5f5f0" },
-  { id: "black",    name: "Siyah",             hex: "#19191c" },
-  { id: "red",      name: "Kırmızı",           hex: "#c81e23" },
-  { id: "crimson",  name: "Koyu kırmızı",      hex: "#8c1432" },
-  { id: "yellow",   name: "Sarı",              hex: "#fac814" },
-  { id: "lemon",    name: "Limon sarısı",      hex: "#f0e13c" },
-  { id: "ultra",    name: "Ultramarin mavi",   hex: "#1e32a0" },
-  { id: "cyan",     name: "Turkuaz mavi",      hex: "#0a8fb0" },
-  { id: "green",    name: "Yeşil",             hex: "#147846" },
-  { id: "orange",   name: "Turuncu",           hex: "#f08020" },
-  { id: "purple",   name: "Mor",               hex: "#6a2a8c" },
-  { id: "brown",    name: "Kahverengi",        hex: "#5a3a22" }
-];
-
-
-/* ---------- Durum (sonraki adımlarda tarif hesabında kullanılacak) ---------- */
-let paintType = PAINT_TYPES[0];   // seçili boya türü
-let myPaints = [];                // seçili renklerin id'leri
-
-
-/* ---------- Sayfa elemanları ---------- */
-const typeChips = document.getElementById("typeChips");
-const paintChips = document.getElementById("paintChips");
-const paintHint = document.getElementById("paintHint");
-
-
-/* ---------- Seçim işlemleri ---------- */
-function selectPaintType(type) {
-  paintType = type;
-  renderPaintBox();
-}
 
 // Rengi seçilmişse çıkarır, seçili değilse ekler
 function togglePaint(id) {
-  const index = myPaints.indexOf(id);
+  myPaints = myPaints.includes(id)
+    ? myPaints.filter(paintId => paintId !== id)
+    : [...myPaints, id];
 
-  if (index === -1) {
-    myPaints.push(id);
-  } else {
-    myPaints.splice(index, 1);
-  }
   resetMixCache();   // karışım listeleri yeniden hesaplansın
-
   renderPaintBox();
   renderResults();
 }
 
-
-/* ---------- Kutuyu çiz ---------- */
 function renderPaintBox() {
-  typeChips.innerHTML = "";
-  paintChips.innerHTML = "";
+  typeChips.replaceChildren(...PAINT_TYPES.map(type =>
+    createChip(type, null, type === paintType, () => {
+      paintType = type;
+      renderPaintBox();
+    })
+  ));
 
-  PAINT_TYPES.forEach(function (type) {
-    const chip = createChip(type, null, type === paintType, function () {
-      selectPaintType(type);
-    });
-    typeChips.appendChild(chip);
-  });
-
-  PAINTS.forEach(function (paint) {
-    const chip = createChip(paint.name, paint.hex, myPaints.includes(paint.id), function () {
-      togglePaint(paint.id);
-    });
-    paintChips.appendChild(chip);
-  });
+  paintChips.replaceChildren(...PAINTS.map(paint =>
+    createChip(paint.name, paint.hex, myPaints.includes(paint.id), () => togglePaint(paint.id))
+  ));
 
   paintHint.textContent = getPaintHint();
 }
 
-// Tek bir buton oluşturur (hex verilirse solunda renk karesi olur)
+// Tek bir buton (hex verilirse solunda renk karesi olur)
 function createChip(label, hex, isOn, onClick) {
   const chip = document.createElement("button");
   chip.type = "button";
@@ -238,92 +206,41 @@ function createChip(label, hex, isOn, onClick) {
     const swatch = document.createElement("span");
     swatch.className = "swatch";
     swatch.style.background = hex;
-    chip.appendChild(swatch);
+    chip.append(swatch);
   }
 
   const text = document.createElement("span");
   text.textContent = label;
-  chip.appendChild(text);
+  chip.append(text);
 
   return chip;
 }
 
 // Altta görünen kısa bilgi: kaç renk seçili, beyaz/siyah eksik mi
 function getPaintHint() {
-  if (myPaints.length === 0) {
-    return "Henüz renk seçmedin. Elindeki tüplere tıkla.";
-  }
+  if (myPaints.length === 0) return "Henüz renk seçmedin. Elindeki tüplere tıkla.";
 
-  const notes = [myPaints.length + " renk seçili."];
-
-  if (!myPaints.includes("white")) {
-    notes.push("Beyaz yok: açık tonlar yapılamaz.");
-  }
-  if (!myPaints.includes("black")) {
-    notes.push("Siyah yok: çok koyu tonlar yapılamaz.");
-  }
+  const notes = [`${myPaints.length} renk seçili.`];
+  if (!myPaints.includes("white")) notes.push("Beyaz yok: açık tonlar yapılamaz.");
+  if (!myPaints.includes("black")) notes.push("Siyah yok: çok koyu tonlar yapılamaz.");
 
   return notes.join(" ");
 }
 
 
-/* Sayfa açılınca kutuyu çiz */
-renderPaintBox();
-
-
-
 /* =========================================================
-   Seçilen renkler: resimde çift tıklanan noktanın rengi ve karışım formülü
+   3) RESİMDEN RENK SEÇME
    ========================================================= */
 
-/* ---------- Ayarlar ---------- */
-const MAX_PARTS = 8;       // bir formülde en fazla toplam kaç parça
-const MAX_PIGMENTS = 4;    // bir formülde en fazla kaç farklı boya
-const MIX_OFFSET = 12;     // karışım hesabında sıfıra bölmeyi önlemek için
-const SAMPLE_SIZE = 5;     // tıklanan noktanın çevresinden kaç piksellik kare okunsun
-const WEAK_MATCH = 50;     // bu farktan uzaksa "başka boya ekle" önerisi çıkar
-
-/* ---------- Durum ---------- */
-let pickedColors = [];     // resimden seçilen renkler: [r, g, b]
-let comboCache = null;     // elindeki boyalarla yapılabilecek tüm karışımlar
-let candidateCache = {};   // elindekilere bir boya daha eklenirse yapılabilecek karışımlar
-let tipFlashUntil = 0;     // "eklendi" yazısının görüneceği son an
-
-
-/* ---------- Sayfa elemanları ---------- */
-const hoverTip = document.getElementById("hoverTip");
-const tipSwatch = document.getElementById("tipSwatch");
-const tipText = document.getElementById("tipText");
-const cardGrid = document.getElementById("cardGrid");
-const emptyNote = document.getElementById("emptyNote");
-const mlInput = document.getElementById("mlInput");
-
-// Resimden renk okumak için küçük bir tuval
-const sampleCanvas = document.createElement("canvas");
-const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
-
-
-/* ---------- Renk yardımcıları ---------- */
 function hexToRgb(hex) {
-  return [1, 3, 5].map(function (i) {
-    return parseInt(hex.slice(i, i + 2), 16);
-  });
+  return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 }
 
 function toHex(rgb) {
-  return "#" + rgb.map(function (value) {
-    const v = Math.max(0, Math.min(255, Math.round(value)));
-    return v.toString(16).padStart(2, "0");
-  }).join("");
+  return "#" + rgb
+    .map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0"))
+    .join("");
 }
-
-// Boyaların renk kodlarını hesaplamada kullanmak için sayıya çevir
-PAINTS.forEach(function (paint) {
-  paint.rgb = hexToRgb(paint.hex);
-});
-
-
-/* ---------- Resimde fare ile renk okuma ---------- */
 
 // Farenin üstündeki noktanın rengini döndürür (resmin dışındaysa null)
 function getColorAt(event) {
@@ -352,13 +269,10 @@ function getColorAt(event) {
   const pixels = sampleCtx.getImageData(0, 0, size, size).data;
 
   const sum = [0, 0, 0];
-  const count = pixels.length / 4;
   for (let i = 0; i < pixels.length; i += 4) {
-    sum[0] += pixels[i];
-    sum[1] += pixels[i + 1];
-    sum[2] += pixels[i + 2];
+    for (let c = 0; c < 3; c++) sum[c] += pixels[i + c];
   }
-  return sum.map(function (v) { return Math.round(v / count); });
+  return sum.map(v => Math.round(v / (pixels.length / 4)));
 }
 
 // Fare yanındaki küçük renk bilgisini göster
@@ -368,13 +282,264 @@ function showTip(event, rgb) {
   tipSwatch.style.background = toHex(rgb);
   tipText.textContent = toHex(rgb) + (flashing ? "  ✓ eklendi" : "  · çift tıkla");
 
-  hoverTip.style.left = (event.clientX + 16) + "px";
-  hoverTip.style.top = (event.clientY + 16) + "px";
+  hoverTip.style.left = `${event.clientX + 16}px`;
+  hoverTip.style.top = `${event.clientY + 16}px`;
   hoverTip.hidden = false;
 }
 
-previewImg.addEventListener("mousemove", function (e) {
+
+/* =========================================================
+   KARIŞIM HESABI
+   ========================================================= */
+
+// Boyalar ışık gibi değil pigment gibi karıştığı için ağırlıklı geometrik
+// ortalama kullanıyoruz (sarı + mavi = yeşil gibi gerçek boya davranışı).
+function mixColors(parts, total) {
+  return [0, 1, 2].map(channel => {
+    const logSum = parts.reduce((sum, { paint, amount }) =>
+      sum + (amount / total) * Math.log(paint.rgb[channel] + MIX_OFFSET), 0);
+
+    return Math.exp(logSum) - MIX_OFFSET;
+  });
+}
+
+const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+
+function makeCombo(chosen, amounts) {
+  const parts = chosen.map((paint, i) => ({ paint, amount: amounts[i] }));
+  const total = amounts.reduce((a, b) => a + b, 0);
+
+  return { parts, total, color: mixColors(parts, total) };
+}
+
+// Verilen boyalarla yapılabilecek tüm karışımları üretir.
+// requiredPaint verilirse sadece o boyayı da içeren karışımlar üretilir.
+// Örnek: [{ paint: kırmızı, amount: 3 }, { paint: beyaz, amount: 1 }]
+function buildCombos(paints, requiredPaint) {
+  const combos = [];
+
+  // En fazla MAX_PIGMENTS tane boya içeren her grubu dene
+  function choosePaints(start, chosen) {
+    if (chosen.length > 0) addAmounts(chosen, [], MAX_PARTS);
+    if (chosen.length === MAX_PIGMENTS) return;
+
+    for (let i = start; i < paints.length; i++) {
+      choosePaints(i + 1, [...chosen, paints[i]]);
+    }
+  }
+
+  // Her boyaya en az 1 parça vererek, toplam MAX_PARTS'ı geçmeyecek şekilde dağıt
+  function addAmounts(chosen, amounts, partsLeft) {
+    if (amounts.length === chosen.length) {
+      // 2:2 gibi sadeleşebilen oranları atla (1:1 zaten var)
+      if (amounts.reduce(gcd) === 1) combos.push(makeCombo(chosen, amounts));
+      return;
+    }
+
+    const stillNeeded = chosen.length - amounts.length - 1;
+    for (let amount = 1; amount <= partsLeft - stillNeeded; amount++) {
+      addAmounts(chosen, [...amounts, amount], partsLeft - amount);
+    }
+  }
+
+  choosePaints(0, requiredPaint ? [requiredPaint] : []);
+  return combos;
+}
+
+const getSelectedPaints = () => PAINTS.filter(paint => myPaints.includes(paint.id));
+
+// Boya seçimi değişince hesaplanmış karışım listeleri silinir
+function resetMixCache() {
+  comboCache = null;
+  candidateCache = {};
+}
+
+// Karışımlar bir kez hesaplanır, boya seçimi değişene kadar saklanır
+function getCombos() {
+  if (comboCache === null) comboCache = buildCombos(getSelectedPaints(), null);
+  return comboCache;
+}
+
+// Elindekilere bu boya da eklenirse yapılabilecek karışımlar
+function getCandidateCombos(paint) {
+  if (!candidateCache[paint.id]) candidateCache[paint.id] = buildCombos(getSelectedPaints(), paint);
+  return candidateCache[paint.id];
+}
+
+// Eşleştirme için: insan gözünün algısına yakın ağırlıklı renk farkı
+function colorDistance(a, b) {
+  const redMean = (a[0] + b[0]) / 2;
+  const dr = a[0] - b[0];
+  const dg = a[1] - b[1];
+  const db = a[2] - b[2];
+
+  return (2 + redMean / 256) * dr * dr
+       + 4 * dg * dg
+       + (2 + (255 - redMean) / 256) * db * db;
+}
+
+// Benzerlik yazısı ve öneri için: iki renk arasındaki basit uzaklık (0 = aynı renk)
+const rgbDistance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+// Seçilen renk ile karışım ne kadar yakın?
+function similarityLabel(a, b) {
+  const distance = rgbDistance(a, b);
+
+  if (distance < 25) return "çok yakın";
+  if (distance < 50) return "yakın";
+  if (distance < 90) return "biraz farklı";
+  return "uzak";
+}
+
+// Verilen karışımlar içinden hedef renge en yakınını bulur
+function findBestIn(combos, rgb) {
+  let best = null;
+  let bestDistance = Infinity;
+
+  for (const combo of combos) {
+    const distance = colorDistance(rgb, combo.color);
+    if (distance < bestDistance) {
+      best = combo;
+      bestDistance = distance;
+    }
+  }
+  return best && { combo: best, distance: bestDistance };
+}
+
+// Elindeki boyalarla hedef renge en yakın karışım (hiç boya seçilmediyse null)
+function findBestMix(rgb) {
+  const result = findBestIn(getCombos(), rgb);
+  return result ? result.combo : null;
+}
+
+// Elinde olmayan boyalar arasından, renge en çok yaklaştıranı bulur
+function findBestSuggestion(rgb, currentDistance) {
+  let best = null;
+
+  for (const paint of PAINTS) {
+    if (myPaints.includes(paint.id)) continue;
+
+    const result = findBestIn(getCandidateCombos(paint), rgb);
+    if (result && (!best || result.distance < best.distance)) best = { paint, ...result };
+  }
+
+  // Sadece gerçekten daha yakın oluyorsa öner
+  const improved = best && rgbDistance(rgb, best.combo.color) <= currentDistance - MIN_GAIN;
+  return improved ? best : null;
+}
+
+
+/* =========================================================
+   KARTLARI ÇİZ
+   ========================================================= */
+function renderResults() {
+  const totalMl = +mlInput.value || 10;
+
+  cardGrid.replaceChildren(...pickedColors.map((rgb, index) => createColorCard(rgb, index, totalMl)));
+  emptyNote.hidden = pickedColors.length > 0;
+}
+
+// Formül satırları: en çok kullanılan boya en üstte
+function recipeHtml(combo, totalMl) {
+  return combo.parts
+    .slice()
+    .sort((a, b) => b.amount - a.amount)
+    .map(({ paint, amount }) => {
+      const ml = (amount / combo.total * totalMl).toFixed(1);
+      return `<li><span>${paint.name}</span>
+        <span>${ml} ml <span class="parts">(${amount} parça)</span></span></li>`;
+    })
+    .join("");
+}
+
+// Benzerliği az olan kartın altına kırmızı öneri kutusu
+function suggestionHtml(rgb, best) {
+  const currentDistance = rgbDistance(rgb, best.color);
+  if (currentDistance < WEAK_MATCH) return "";   // zaten yeterince yakın
+
+  const suggestion = findBestSuggestion(rgb, currentDistance);
+
+  if (!suggestion) {
+    return `<div class="suggest">
+      <p class="suggest-title">Bu renge daha yakın olacak başka bir boya yok.</p>
+    </div>`;
+  }
+
+  const { paint, combo } = suggestion;
+
+  return `<div class="suggest">
+    <p class="suggest-title">Daha yakın olması için bu boyayı da al:</p>
+    <div class="suggest-row">
+      <span class="suggest-paint">
+        <span class="swatch" style="background:${paint.hex}"></span>${paint.name}
+      </span>
+      <span class="suggest-result">→
+        <span class="mini-swatch" style="background:${toHex(combo.color)}"></span>${similarityLabel(rgb, combo.color)}
+      </span>
+    </div>
+  </div>`;
+}
+
+// Tek bir renk kartı
+function createColorCard(rgb, index, totalMl) {
+  const pickedHex = toHex(rgb);
+  const best = findBestMix(rgb);
+
+  let swatches = `<div style="background:${pickedHex}"></div>`;
+  let captions = "<span>Seçilen</span>";
+  let bottom = '<p class="card-note">Formül için üstteki kutudan elindeki boyaları seç.</p>';
+
+  if (best) {
+    swatches += `<div style="background:${toHex(best.color)}"></div>`;
+    captions += "<span>Karışım</span>";
+    bottom = `
+      <p class="card-meta">Karışım ${toHex(best.color)} · benzerlik: ${similarityLabel(rgb, best.color)}</p>
+      <ul class="recipe">${recipeHtml(best, totalMl)}</ul>
+      ${suggestionHtml(rgb, best)}`;
+  }
+
+  const card = document.createElement("div");
+  card.className = "color-card";
+  card.innerHTML = `
+    <div class="card-swatches">${swatches}</div>
+    <div class="card-captions">${captions}</div>
+    <div class="card-top">
+      <span class="card-hex">${pickedHex}</span>
+      <button type="button" class="card-remove" title="Kaldır">×</button>
+    </div>
+    <p class="card-meta">RGB ${rgb.join(", ")}</p>
+    ${bottom}`;
+
+  // × butonu kartı listeden çıkarır
+  card.querySelector(".card-remove").onclick = () => {
+    pickedColors.splice(index, 1);
+    renderResults();
+  };
+
+  return card;
+}
+
+
+/* =========================================================
+   OLAYLAR
+   ========================================================= */
+
+// Resim seçme
+imageInput.addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  addImage(file);
+  imageInput.value = "";   // aynı dosya tekrar seçilebilsin
+});
+
+newTabBtn.addEventListener("click", () => imageInput.click());
+closeBtn.addEventListener("click", closeActiveImage);
+
+// Resmin üstünde fare: renk bilgisi göster, çift tıklayınca rengi ekle
+previewImg.addEventListener("mousemove", e => {
   const rgb = getColorAt(e);
+
   if (rgb) {
     showTip(e, rgb);
   } else {
@@ -382,12 +547,11 @@ previewImg.addEventListener("mousemove", function (e) {
   }
 });
 
-previewImg.addEventListener("mouseleave", function () {
+previewImg.addEventListener("mouseleave", () => {
   hoverTip.hidden = true;
 });
 
-// Çift tıklayınca o noktanın rengi listeye eklenir
-previewImg.addEventListener("dblclick", function (e) {
+previewImg.addEventListener("dblclick", e => {
   const rgb = getColorAt(e);
   if (!rgb) return;
 
@@ -400,265 +564,9 @@ previewImg.addEventListener("dblclick", function (e) {
 mlInput.addEventListener("input", renderResults);
 
 
-/* ---------- Karışım hesabı ---------- */
-
-// Boyalar ışık gibi değil pigment gibi karıştığı için ağırlıklı geometrik
-// ortalama kullanıyoruz (sarı + mavi = yeşil gibi gerçek boya davranışı).
-function mixColors(parts, total) {
-  return [0, 1, 2].map(function (channel) {
-    let logSum = 0;
-
-    parts.forEach(function (part) {
-      const weight = part.amount / total;
-      logSum += weight * Math.log(part.paint.rgb[channel] + MIX_OFFSET);
-    });
-
-    return Math.exp(logSum) - MIX_OFFSET;
-  });
-}
-
-function gcd(a, b) {
-  return b === 0 ? a : gcd(b, a % b);
-}
-
-// Verilen boyalarla yapılabilecek tüm karışımları üretir.
-// requiredPaint verilirse sadece o boyayı da içeren karışımlar üretilir.
-// Örnek: [{ paint: kırmızı, amount: 3 }, { paint: beyaz, amount: 1 }]
-function buildCombos(paints, requiredPaint) {
-    const combos = [];
-
-  // En fazla MAX_PIGMENTS tane boya içeren her grubu dene
-  function choosePaints(start, chosen) {
-    if (chosen.length > 0) addAmounts(chosen);
-    if (chosen.length === MAX_PIGMENTS) return;
-
-    for (let i = start; i < paints.length; i++) {
-      chosen.push(paints[i]);
-      choosePaints(i + 1, chosen);
-      chosen.pop();
-    }
-  }
-
-  // Seçilen grup için tüm parça miktarlarını dene
-  function addAmounts(chosen) {
-    const amounts = [];
-
-    function fill(position, partsLeft) {
-      if (position === chosen.length) {
-        // 2:2 gibi sadeleşebilen oranları atla (1:1 zaten var)
-        if (amounts.reduce(gcd) === 1) {
-          combos.push(makeCombo(chosen, amounts));
-        }
-        return;
-      }
-
-      const stillNeeded = chosen.length - position - 1;
-      for (let amount = 1; amount <= partsLeft - stillNeeded; amount++) {
-        amounts.push(amount);
-        fill(position + 1, partsLeft - amount);
-        amounts.pop();
-      }
-    }
-
-    fill(0, MAX_PARTS);
-  }
-
-  choosePaints(0, requiredPaint ? [requiredPaint] : []);  return combos;
-}
-
-function makeCombo(chosen, amounts) {
-  const parts = chosen.map(function (paint, i) {
-    return { paint: paint, amount: amounts[i] };
-  });
-  const total = amounts.reduce(function (a, b) { return a + b; }, 0);
-
-  return { parts: parts, total: total, color: mixColors(parts, total) };
-}
-
-
-// İnsan gözünün algısına yakın ağırlıklı renk farkı
-function colorDistance(a, b) {
-  const redMean = (a[0] + b[0]) / 2;
-  const dr = a[0] - b[0];
-  const dg = a[1] - b[1];
-  const db = a[2] - b[2];
-
-  return (2 + redMean / 256) * dr * dr
-       + 4 * dg * dg
-       + (2 + (255 - redMean) / 256) * db * db;
-}
-
-// Hedef renge en yakın karışımı bulur (hiç boya seçilmediyse null)
-function findBestMix(rgb) {
-  let best = null;
-  let bestDistance = Infinity;
-
-  getCombos().forEach(function (combo) {
-    const distance = colorDistance(rgb, combo.color);
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      best = combo;
-    }
-  });
-
-  return best;
-}
-
-
-
-/* ---------- Eksik boya önerisi ---------- */
-
-function getSelectedPaints() {
-  return PAINTS.filter(function (p) { return myPaints.includes(p.id); });
-}
-
-// Boya seçimi değişince hesaplanmış karışım listeleri silinir
-function resetMixCache() {
-  comboCache = null;
-  candidateCache = {};
-}
-
-// İki renk arasındaki basit uzaklık (0 = aynı renk)
-function rgbDistance(a, b) {
-  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-}
-
-// Verilen karışımlar içinden hedef renge en yakınını bulur
-function findBestIn(combos, rgb) {
-  let best = null;
-  let bestDistance = Infinity;
-
-  combos.forEach(function (combo) {
-    const distance = colorDistance(rgb, combo.color);
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      best = combo;
-    }
-  });
-
-  return best ? { combo: best, distance: bestDistance } : null;
-}
-
-// Elindekilere bu boya da eklenirse yapılabilecek karışımlar
-function getCandidateCombos(paint) {
-  if (!candidateCache[paint.id]) {
-    candidateCache[paint.id] = buildCombos(getSelectedPaints(), paint);
-  }
-  return candidateCache[paint.id];
-}
-
-// Elinde olmayan boyalar arasından, renge en çok yaklaştıranı bulur
-function findBestSuggestion(rgb, currentDistance) {
-  let best = null;
-
-  PAINTS.forEach(function (paint) {
-    if (myPaints.includes(paint.id)) return;
-
-    const result = findBestIn(getCandidateCombos(paint), rgb);
-    if (result && (best === null || result.distance < best.distance)) {
-      best = { paint: paint, combo: result.combo, distance: result.distance };
-    }
-  });
-
-  // Sadece gerçekten daha yakın oluyorsa öner
-  if (best && rgbDistance(rgb, best.combo.color) <= currentDistance - 10) {
-    return best;
-  }
-  return null;
-}
-
-// Benzerliği az olan kartın altına kırmızı öneri kutusu
-function suggestionHtml(rgb, best) {
-  const currentDistance = rgbDistance(rgb, best.color);
-  if (currentDistance < WEAK_MATCH) return "";   // zaten yeterince yakın
-
-  const suggestion = findBestSuggestion(rgb, currentDistance);
-
-  if (!suggestion) {
-    return '<div class="suggest"><p class="suggest-title">' +
-           'Bu renge daha yakın olacak başka bir boya yok.</p></div>';
-  }
-
-  const newColor = suggestion.combo.color;
-
-  return '<div class="suggest">' +
-    '<p class="suggest-title">Daha yakın olması için bu boyayı da al:</p>' +
-    '<div class="suggest-row">' +
-      '<span class="suggest-paint">' +
-        '<span class="swatch" style="background:' + suggestion.paint.hex + '"></span>' +
-        suggestion.paint.name +
-      '</span>' +
-      '<span class="suggest-result">→ ' +
-        '<span class="mini-swatch" style="background:' + toHex(newColor) + '"></span>' +
-        similarityLabel(rgb, newColor) +
-      '</span>' +
-    '</div>' +
-  '</div>';
-}
-/* ---------- Kartları çiz ---------- */
-function renderResults() {
-  const totalMl = +mlInput.value || 10;
-
-  cardGrid.innerHTML = "";
-  emptyNote.hidden = pickedColors.length > 0;
-
-  pickedColors.forEach(function (rgb, index) {
-    cardGrid.appendChild(createColorCard(rgb, index, totalMl));
-  });
-}
-
-// Formül satırları: en çok kullanılan boya en üstte
-function recipeHtml(combo, totalMl) {
-  return combo.parts
-    .slice()
-    .sort(function (a, b) { return b.amount - a.amount; })
-    .map(function (part) {
-      const ml = (part.amount / combo.total * totalMl).toFixed(1);
-      return '<li><span>' + part.paint.name + '</span>' +
-             '<span>' + ml + ' ml <span class="parts">(' + part.amount + ' parça)</span></span></li>';
-    })
-    .join("");
-}
-
-// Tek bir renk kartı
-function createColorCard(rgb, index, totalMl) {
-  const pickedHex = toHex(rgb);
-  const best = findBestMix(rgb);
-
-  let swatches = '<div style="background:' + pickedHex + '"></div>';
-  let captions = "<span>Seçilen</span>";
-  let bottom = '<p class="card-note">Formül için üstteki kutudan elindeki boyaları seç.</p>';
-
-  if (best) {
-    swatches += '<div style="background:' + toHex(best.color) + '"></div>';
-    captions += "<span>Karışım</span>";
-    bottom =
-      '<p class="card-meta">Karışım ' + toHex(best.color) +
-      ' · benzerlik: ' + similarityLabel(rgb, best.color) + '</p>' +
-      '<ul class="recipe">' + recipeHtml(best, totalMl) + '</ul>' +
-      suggestionHtml(rgb, best);  }
-
-  const card = document.createElement("div");
-  card.className = "color-card";
-  card.innerHTML =
-    '<div class="card-swatches">' + swatches + '</div>' +
-    '<div class="card-captions">' + captions + '</div>' +
-    '<div class="card-top">' +
-      '<span class="card-hex">' + pickedHex + '</span>' +
-      '<button type="button" class="card-remove" title="Kaldır">×</button>' +
-    '</div>' +
-    '<p class="card-meta">RGB ' + rgb.join(", ") + '</p>' +
-    bottom;
-
-  // × butonu kartı listeden çıkarır
-  card.querySelector(".card-remove").onclick = function () {
-    pickedColors.splice(index, 1);
-    renderResults();
-  };
-
-  return card;
-}
-
-
-/* Sayfa açılınca alt kutuyu çiz */
+/* =========================================================
+   SAYFA AÇILIŞI
+   ========================================================= */
+render();
+renderPaintBox();
 renderResults();
