@@ -788,24 +788,9 @@ body {
   border: 2px solid var(--danger);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* =========================================================
    nasıl kullanılır sayfası
    ========================================================= */
-
-
 
 /* Bulunulan sayfanın bağlantısı vurgulanır */
 .header-links a[aria-current="page"] {
@@ -909,8 +894,6 @@ body {
   color: var(--tab-active-text);
 }
 
-
-
 /* ---------- Adım listesi ---------- */
 .step-list {
   display: grid;
@@ -946,4 +929,1235 @@ body {
 .step-list strong {
   display: block;
   color: var(--tab-active-text);
+}
+
+/* KUTULARIN DÜZENLİ ASİMETRİK YERLEŞİMİ */
+
+.doc-grid {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 30px 32px;
+    align-items: start;
+}
+
+.doc-grid > .doc-win {
+    width: 100%;
+    min-height: unset;
+    align-self: start;
+    justify-self: stretch;
+    transform: none;
+}
+
+/* Nasıl kullanılır */
+.doc-grid > .doc-win:nth-child(1) {
+    min-height: 440px;
+}
+
+/* Benzerlik yüzdesi */
+.doc-grid > .doc-win:nth-child(2) {
+    min-height: 300px;
+}
+
+/* Bilgilerim nerede saklanıyor */
+.doc-grid > .doc-win:nth-child(3) {
+    min-height: 230px;
+}
+
+/* Bilmen gerekenler */
+.doc-grid > .doc-win:nth-child(4) {
+    min-height: 340px;
+}
+
+/* GİZLİLİK KUTUSU MAVİ TONLARI */
+
+.doc-win.note {
+    background: #dceaff;
+}
+
+.doc-win.note > .box-header {
+    background: #b9d2f5;
+    color: #263f70;
+}
+
+.doc-win.note .box-body {
+    color: #354f78;
+}
+
+
+/* Nasıl kullanılır sayfasının kutu düzeni */
+.doc-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    grid-template-areas:
+        "steps similarity"
+        "privacy tips";
+    gap: 22px;
+    align-items: start;
+}
+
+.doc-grid > section:nth-child(1) {
+    grid-area: steps;
+    min-height: 430px;
+}
+
+.doc-grid > section:nth-child(2) {
+    grid-area: similarity;
+}
+
+.doc-grid > section:nth-child(3) {
+    grid-area: privacy;
+    min-height: 230px;
+}
+
+.doc-grid > section:nth-child(4) {
+    grid-area: tips;
+    min-height: 230px;
+}
+
+
+/* Retro pencere görünümü */
+.doc-win {
+    position: relative;
+    background: #fff8f2;
+    border: 2px solid #292b55;
+    box-shadow: 5px 5px 0 #292b55;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+/* Pencere başlık şeridi */
+.doc-win .box-header {
+    margin: 0;
+    padding: 12px 15px;
+    background: #b9c9f5;
+    color: #292b55;
+    border-bottom: 2px solid #292b55;
+    font-size: 17px;
+}
+
+/* Pencere içeriği */
+.doc-win .box-body {
+    padding: 18px;
+}
+
+/* Gizlilik penceresi mavi olsun */
+.doc-win.note {
+    background: #e5edff;
+}
+
+.doc-win.note .box-header {
+    background: #829edb;
+    color: #fff;
+}
+
+/* Benzerlik kartlarının görünümü */
+.tier {
+    border: 1.5px solid #292b55;
+    border-radius: 3px;
+    overflow: hidden;
+    box-shadow: 2px 2px 0 #292b55;
+}
+
+.tier-top {
+    padding: 9px;
+    border-bottom: 1px solid #292b55;
+    font-weight: bold;
+}
+
+.tier-body {
+    padding: 10px;
+}
+
+
+/* Başlıkları retro pencere çubuğuna dönüştür */
+
+/* Başlık çubuğu - kutu ölçülerini etkilemesin */
+.doc-win .box-header {
+    position: relative;
+    padding: 12px 15px;
+    letter-spacing: 0.3px;
+}
+
+/* İçerik - önceki boşlukları koru */
+.doc-win .box-body {
+    line-height: inherit;
+}
+
+/* Pencere işaretleri */
+.doc-win .box-header::after {
+    content: "－ □ ×";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: #292b55;
+}
+
+
+/* Benzerlik kartları */
+.tiers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* Kartların ortak görünümü */
+.tier {
+    border: 2px solid #292b55;
+    border-radius: 3px;
+    overflow: hidden;
+    box-shadow: 3px 3px 0 #292b55;
+    background: #fff8f2;
+}
+
+/* Yüzde alanı */
+.tier-top {
+    padding: 10px;
+    font-family: 'Goldman', sans-serif;
+    font-size: 19px;
+    color: #292b55;
+    border-bottom: 2px solid #292b55;
+}
+
+/* Açıklama alanı */
+.tier-body {
+    padding: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.tier-body strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #292b55;
+}
+
+/* Dört farklı pastel renk */
+.tier-great .tier-top {
+    background: #b8d8c0;
+}
+
+.tier-good .tier-top {
+    background: #c5d5f5;
+}
+
+.tier-mid .tier-top {
+    background: #f5dba6;
+}
+
+.tier-bad .tier-top {
+    background: #edb8bd;
+}
+
+
+/* Gizlilik kutusu - Error Log görünümü */
+.doc-win.note {
+    background: #dce8ff;
+    border-color: #292b55;
+    box-shadow: 5px 5px 0 #292b55;
+}
+
+/* Başlık şeridi */
+.doc-win.note .box-header {
+    background: #829edb;
+    color: #ffffff;
+    border-bottom: 2px solid #292b55;
+}
+
+/* İçerik alanı */
+.doc-win.note .box-body {
+    background: #eaf0ff;
+}
+
+/* Bilgi paragrafları */
+.doc-win.note p {
+    padding: 9px 11px;
+    margin: 0 0 10px;
+    border-left: 3px solid #829edb;
+    background: #f7f9ff;
+    color: #292b55;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.doc-win.note p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* Benzerlik batarya listesi */
+.battery-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Her batarya satırı */
+.battery-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Başlık ve yüzde */
+.battery-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #292b55;
+    font-size: 14px;
+}
+
+.battery-info span {
+    font-family: 'Goldman', sans-serif;
+    font-size: 16px;
+}
+
+/* Batarya dış çerçevesi */
+.battery {
+    position: relative;
+    width: calc(100% - 9px);
+    height: 25px;
+    padding: 3px;
+    border: 2px solid #292b55;
+    border-radius: 3px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+/* Bataryanın uç kısmı */
+.battery::after {
+    content: "";
+    position: absolute;
+    left: 100%;
+    top: 5px;
+    width: 6px;
+    height: 11px;
+    background: #292b55;
+    border-radius: 0 2px 2px 0;
+}
+
+/* Dolum alanı */
+.battery-fill {
+    height: 100%;
+    border-radius: 1px;
+}
+
+/* Dört farklı doluluk seviyesi */
+.battery-great {
+    width: 95%;
+    background: #83bd9b;
+}
+
+.battery-good {
+    width: 82%;
+    background: #a9bce8;
+}
+
+.battery-mid {
+    width: 62%;
+    background: #e9c77f;
+}
+
+.battery-bad {
+    width: 30%;
+    background: #dc9da5;
+}
+
+/* Açıklamalar */
+.battery-item p {
+    margin: 0;
+    color: #555b78;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* Batarya boyutlarını küçült */
+.battery-list {
+    gap: 13px;
+}
+
+.battery {
+    height: 19px;
+    padding: 2px;
+    width: calc(100% - 7px);
+}
+
+.battery::after {
+    top: 4px;
+    height: 9px;
+    width: 5px;
+}
+
+.battery-item {
+    gap: 5px;
+}
+
+
+/* Yüzde etiketleri */
+.battery-info span {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1.5px solid #292b55;
+    background: #e5eaff;
+    color: #292b55;
+    border-radius: 3px;
+    font-family: 'Goldman', sans-serif;
+    font-size: 13px;
+    line-height: 1.3;
+    box-shadow: 2px 2px 0 #292b55;
+}
+
+
+.battery-list {
+    gap: 10px;
+}
+
+.battery-item {
+    gap: 4px;
+}
+
+.battery {
+    height: 17px;
+    max-width: 240px;
+    padding: 2px;
+}
+
+.battery::after {
+    top: 3px;
+    height: 7px;
+}
+
+
+/* Kare kare batarya dolumu */
+.battery-fill {
+    display: flex;
+    height: 100%;
+    gap: 2px;
+    width: 100%;
+}
+
+.battery-fill span {
+    flex: 1;
+    min-width: 0;
+    background: #eeeef5;
+    border: 1px solid #292b55;
+}
+
+/* Doluluk seviyeleri */
+.battery-great span:nth-child(-n+10) {
+    background: #83bd9b;
+}
+
+.battery-good span:nth-child(-n+8) {
+    background: #a9bce8;
+}
+
+.battery-mid span:nth-child(-n+6) {
+    background: #e9c77f;
+}
+
+.battery-bad span:nth-child(-n+3) {
+    background: #dc9da5;
+}
+
+/* Batarya kalınlığını artır */
+.battery {
+    height: 23px;
+    padding: 3px;
+    
+}
+
+.battery::after {
+    top: 5px;
+    height: 9px;
+}
+
+/* Kutuların köşelerini yumuşat */
+.doc-win {
+    border-radius: 9px;
+}
+
+/* Başlıkların üst köşeleri */
+.doc-win .box-header {
+    border-radius: 7px 7px 0 0;
+}
+
+/* Benzerlik bataryaları */
+.battery {
+    border-radius: 5px;
+}
+
+.battery::after {
+    border-radius: 0 2px 2px 0;
+}
+
+/* Yüzde etiketleri */
+.battery-info span {
+    border-radius: 6px;
+}
+
+/* İçerideki küçük kartlar */
+.tier {
+    border-radius: 7px;
+}
+
+
+/* Daha dengeli asimetrik yerleşim */
+.doc-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    column-gap: 26px;
+    row-gap: 30px;
+    align-items: start;
+}
+
+/* Sol üst: uzun pencere */
+.doc-grid > section:nth-child(1) {
+    min-height: 440px;
+}
+
+/* Sağ üst: kompakt pencere */
+.doc-grid > section:nth-child(2) {
+    min-height: 300px;
+    margin-top: 24px;
+}
+
+/* Sol alt: geniş ve alçak pencere */
+.doc-grid > section:nth-child(3) {
+    min-height: 230px;
+    margin-right: 18px;
+}
+
+/* Sağ alt: daha uzun pencere */
+.doc-grid > section:nth-child(4) {
+    min-height: 310px;
+    margin-top: -12px;
+}
+
+
+
+
+.art-decor {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 14px;
+    margin: 18px 12px 8px;
+    padding: 12px;
+    background: #e8edfa;
+    border: 1.5px dashed #829edb;
+    border-radius: 7px;
+}
+
+.art-decor .pixel-icon {
+    width: 38px;
+    height: 38px;
+    fill: #526b9f;
+    shape-rendering: crispEdges;
+}
+
+.art-decor .tube {
+    width: 44px;
+    height: 44px;
+}
+
+.doc-win .box-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.window-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    background: #e8edfa;
+    border: 1.5px solid #292b55;
+    color: #292b55;
+    font-size: 16px;
+    line-height: 1;
+    box-shadow: 2px 2px 0 #292b55;
+}
+
+
+/* Retro adım numaraları - düzeni bozmayan sürüm */
+.step-list {
+    list-style: none;
+    counter-reset: steps;
+    padding-left: 0;
+}
+
+.step-list li {
+    counter-increment: steps;
+    position: relative;
+    padding: 8px 8px 8px 42px;
+    margin-bottom: 8px;
+    border-bottom: 1px dashed #aab8dc;
+    line-height: 1.5;
+}
+
+.step-list li::before {
+    content: counter(steps);
+    position: absolute;
+    left: 3px;
+    top: 9px;
+    width: 25px;
+    height: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #b9c9f5;
+    border: 2px solid #292b55;
+    box-shadow: 2px 2px 0 #292b55;
+    color: #292b55;
+    font-family: 'Goldman', sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+/* =========================================================
+   NASIL KULLANILIR · retro planlayıcı görünümü
+   (ana sayfanın mavi piksel temasını kullanır, sadece
+   .doc-* sınıflarını etkiler, index.html bozulmaz)
+   ========================================================= */
+
+:root {
+  --lav: #cfc3f5;
+  --mint: #bde8dc;
+  --ice: #f4f6ff;
+  --line: #8fa0cf;
+}
+
+/* Üstteki giriş şeridi + doluluk çubuğu */
+.page > .doc-intro {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--tab-active-text);
+  background: var(--accent-bg);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--border),
+    0 var(--px) 0 0 var(--border),
+    calc(-1 * var(--px)) 0 0 0 var(--border),
+    var(--px) 0 0 0 var(--border),
+    0 calc(var(--px) * 2) 0 0 var(--shadow);
+}
+
+.intro-bar {
+  flex: none;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: #fff;
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    0 var(--px-sm) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+}
+
+.intro-bar i {
+  display: block;
+  width: 14px;
+  height: 16px;
+  background: var(--tab-bg);
+}
+
+/* Izgara: iki sütun, dört pencere, aynı satırdakiler eşit boyda */
+.doc-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  grid-template-areas:
+    "steps similarity"
+    "privacy tips";
+  gap: 44px 40px;
+  align-items: stretch;
+}
+
+.doc-grid > section:nth-child(n) {
+  min-height: 0;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .doc-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "steps" "similarity" "privacy" "tips";
+  }
+
+  .page > .doc-intro {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Pencere: köşeleri kesik piksel çerçeve */
+.doc-win {
+  position: relative;
+  overflow: visible;
+  background: var(--window-bg);
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--border),
+    0 var(--px) 0 0 var(--border),
+    calc(-1 * var(--px)) 0 0 0 var(--border),
+    var(--px) 0 0 0 var(--border),
+    0 calc(var(--px) * 2) 0 0 var(--shadow);
+}
+
+.doc-win .box-body {
+  flex: 1;
+  padding: 18px;
+}
+
+/* Başlık çubuğu: solda üç piksel nokta, sağda pencere işaretleri */
+.doc-win .box-header {
+  position: relative;
+  height: auto;
+  min-height: 44px;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 0;
+  border-bottom: var(--px-sm) solid var(--border);
+  background: var(--tab-bg);
+  color: var(--tab-active-text);
+  font-size: 15px;
+}
+
+.doc-win .box-header::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--border);
+  box-shadow: 12px 0 0 var(--border), 24px 0 0 var(--border);
+  margin-right: 24px;
+}
+
+.doc-win .box-header::after {
+  color: var(--border);
+  font-size: 13px;
+}
+
+.doc-win .window-icon {
+  display: none;
+}
+
+/* Her pencerenin başlığı kendi pastel rengi */
+.doc-grid > .doc-win:nth-child(1) > .box-header { background: var(--tab-bg); }
+.doc-grid > .doc-win:nth-child(2) > .box-header { background: var(--lav); }
+.doc-grid > .doc-win:nth-child(3) > .box-header { background: var(--mint); color: var(--tab-active-text); }
+.doc-grid > .doc-win:nth-child(4) > .box-header { background: #c6d8f7; }
+
+.doc-win.note,
+.doc-win.note .box-body {
+  background: var(--window-bg);
+  color: var(--tab-text);
+}
+
+/* ---------- Görev listesi (adımlar) ---------- */
+.doc-win .step-list {
+  gap: 0;
+}
+
+.doc-win .step-list li {
+  padding: 10px 6px 10px 46px;
+  margin: 0;
+  min-height: 0;
+  border-bottom: 2px dashed var(--line);
+}
+
+.doc-win .step-list li:last-child {
+  border-bottom: 0;
+}
+
+.doc-win .step-list li::before {
+  top: 11px;
+  left: 6px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 13px;
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    0 var(--px-sm) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+}
+
+/* Pikselli ikon şeridi */
+.art-decor {
+  margin: 0 18px 18px;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ice);
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--line),
+    0 var(--px-sm) 0 0 var(--line),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--line),
+    var(--px-sm) 0 0 0 var(--line);
+}
+
+.art-decor .pixel-icon {
+  width: 24px;
+  height: 24px;
+  fill: var(--border);
+}
+/* ---------- Pil listesi (benzerlik) ---------- */
+.battery-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+}
+
+.battery {
+  width: calc(100% - 9px);
+  max-width: none;
+  height: 28px;
+  padding: 3px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    0 var(--px-sm) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+}
+
+/* Bataryanın uç kısmı */
+.battery::after {
+  left: calc(100% + var(--px-sm));
+  top: 6px;
+  width: 6px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--border);
+}
+
+/* Batarya dolum alanı */
+.battery-fill span {
+  border: 0;
+  background: #e3e6f4;
+}
+
+/* Doluluk seviyeleri */
+.battery-info {
+  color: var(--border);
+}
+
+/* Yüzde etiketleri */
+.battery-info span {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  font-size: 12px;
+}
+
+.battery-item p {
+  color: var(--hint-text);
+  font-size: 12px;
+}
+
+/* ---------- Gizlilik: kapanış listesi ---------- */
+.shutdown-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shutdown-list li {
+  position: relative;
+  padding: 10px 12px 10px 46px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tab-active-text);
+  background: var(--ice);
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    0 var(--px-sm) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+}
+
+.shutdown-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--border);
+  background: var(--mint);
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    0 var(--px-sm) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+}
+
+/* ---------- Bilmen gerekenler: disketler + hata kaydı ---------- */
+.floppy-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 4px 4px 22px;
+}
+
+.floppy {
+  padding: 8px 6px 6px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--tab-active-text);
+  background: var(--tab-bg);
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--border),
+    0 var(--px-sm) 0 0 var(--border),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--border),
+    var(--px-sm) 0 0 0 var(--border);
+}
+
+.floppy:nth-child(2) { background: var(--lav); }
+.floppy:nth-child(3) { background: var(--mint); }
+
+.floppy::before {
+  content: "";
+  display: block;
+  width: 55%;
+  height: 12px;
+  margin: 0 auto 8px;
+  background: var(--window-bg);
+  border: 2px solid var(--border);
+}
+
+.floppy b {
+  display: block;
+  padding: 5px 4px;
+  font-weight: 400;
+  background: var(--ice);
+  border: 2px solid var(--border);
+}
+
+.doc-win .check-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-win .check-list li {
+  position: relative;
+  padding: 10px 4px 10px 38px;
+  border-bottom: 2px dashed var(--line);
+}
+
+.doc-win .check-list li:last-child {
+  border-bottom: 0;
+}
+
+.doc-win .check-list li::before {
+  content: "!";
+  position: absolute;
+  left: 4px;
+  top: 11px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  box-shadow:
+    0 calc(-1 * var(--px-sm)) 0 0 var(--danger),
+    0 var(--px-sm) 0 0 var(--danger),
+    calc(-1 * var(--px-sm)) 0 0 0 var(--danger),
+    var(--px-sm) 0 0 0 var(--danger);
+}
+
+/* Geri dön butonu ve footer yazısı */
+.doc-back {
+  text-align: center;
+  text-decoration: none;
+  display: block;
+  width: 30%;
+  min-width: 200px;
+}
+
+.site-footer {
+  justify-content: center;
+  font-size: 13px;
+  color: var(--border);
+}
+
+
+/* KÜÇÜK ASİMETRİK KUTU DÜZENİ */
+
+/* Dört pencereyi 2 x 2 ızgara ile düzenle, dar ekranda alt alta */
+.doc-grid {
+    display: grid;
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr);
+
+    grid-template-areas:
+        "steps similarity"
+        "privacy tips";
+
+    gap: 24px 28px;
+    align-items: start;
+}
+
+/* Bütün kutular */
+.doc-grid > .doc-win {
+    width: 100%;
+    min-width: 0;
+    min-height: 0 !important;
+    height: auto;
+    margin: 0;
+    align-self: start;
+}
+
+/* Sol üst */
+.doc-grid > section:nth-child(1) {
+    grid-area: steps;
+    
+}
+
+/* Sağ üst */
+.doc-grid > section:nth-child(2) {
+    grid-area: similarity;
+    
+}
+
+/* Sol alt */
+.doc-grid > section:nth-child(3) {
+    grid-area: privacy;
+    margin-top: 12px;
+}
+
+/* Sağ alt: kutu + hemen altındaki buton birlikte yukarı kayar */
+.doc-grid > .tips-stack {
+    grid-area: tips;
+    margin-top: -70px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    min-width: 0;
+}
+
+.tips-stack > .doc-win > .box-header {
+    background: #c6d8f7;
+}
+
+.tips-stack > .doc-back {
+    width: 100%;
+    min-width: 0;
+    align-self: stretch;
+    margin: 0;
+}
+
+/* İç boşlukları küçült */
+.doc-grid .box-header {
+    min-height: 38px;
+    height: auto;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+.doc-grid .box-body {
+    flex: none;
+    padding: 12px;
+    font-size: 12px;
+}
+
+/* Listeleri sıkıştır */
+.doc-grid .step-list li,
+.doc-grid .shutdown-list li,
+.doc-grid .check-list li {
+    font-size: 12px;
+    line-height: 1.4;
+}
+/* =========================================================
+   İki sütunlu yerleşim (buton iki kutunun arasında)
+   ========================================================= */
+.doc-grid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .85fr);
+  grid-template-areas: none;
+  gap: 28px;
+  align-items: start;
+}
+
+.doc-col {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+.doc-col > .doc-win {
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+}
+
+/* İki kutunun arasındaki buton */
+/* "Uygulamaya dön" butonu kutularla aynı genişlikte */
+.doc-col > .doc-back {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  align-self: stretch !important;
+  margin: 0 -2px !important;
+  box-sizing: border-box;
+}
+
+/* Başlık renkleri (yapı değiştiği için yeniden tanımlandı) */
+.doc-col > .doc-win > .box-header { color: var(--tab-active-text); }
+.doc-col:nth-child(1) > .doc-win:nth-child(1) > .box-header { background: var(--tab-bg); }
+.doc-col:nth-child(1) > .doc-win.note > .box-header { background: var(--mint); }
+.doc-col:nth-child(2) > .doc-win:nth-child(1) > .box-header { background: var(--lav); }
+.doc-col:nth-child(2) > .doc-win:nth-child(3) > .box-header { background: #c6d8f7; }
+
+/* Dar ekranda alt alta */
+@media (max-width: 900px) {
+  .doc-grid { grid-template-columns: minmax(0, 1fr); }
+  .doc-col > .doc-back { width: 100%; }
+}
+
+/* =========================================================
+   Daha estetik, dengeli yerleşim
+   ========================================================= */
+
+/* Giriş şeridi ve kutular aynı genişlikte */
+.page > .doc-intro {
+  max-width: 850px;
+}
+
+/* Sütunlar aynı yükseklikte, son kutular kalan boşluğu doldurur */
+.doc-grid {
+  align-items: stretch;
+}
+
+.doc-col > .doc-win:last-child {
+  flex: 1 1 auto;
+}
+
+.doc-col > .doc-win:last-child > .box-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Boşluk kutunun altında kalmasın: liste satırları eşit paylaşsın */
+.doc-col > .doc-win:last-child .shutdown-list,
+.doc-col > .doc-win:last-child .check-list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-col > .doc-win:last-child .shutdown-list li,
+.doc-col > .doc-win:last-child .check-list li {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+}
+
+.doc-col > .doc-win:last-child .check-list li::before {
+  top: 50%;
+  margin-top: -11px;
+}
+
+.doc-col > .doc-win:last-child .shutdown-list {
+  gap: 14px;
+}
+
+/* Pikselli ikon şeridi her zaman kutunun en altında */
+.doc-win > .art-decor {
+  margin-top: auto;
+}
+
+/* Büyük buton */
+.doc-col > .doc-back {
+  width: 75%;
+  padding: 14px 24px;
+  font-size: 17px;
+}
+
+@media (max-width: 900px) {
+  .doc-col > .doc-back { width: 100%; }
+}
+
+/* =========================================================
+   SÜSLEMELER: sadece kenarlardaki yanıp sönen şekiller
+   ========================================================= */
+
+.doc-grid {
+  position: relative;
+}
+
+.deco {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  fill: #fff;
+  filter: drop-shadow(3px 3px 0 var(--border));
+  shape-rendering: crispEdges;
+}
+
+.d-sparkle-a { left: -46px;  top: -34px;  width: 30px; height: 30px; animation: twinkle 2.6s steps(1) infinite; }
+.d-sparkle-b { right: -42px; top: 36px;   width: 20px; height: 20px; fill: #ffe9a8; animation: twinkle 2.6s steps(1) .9s infinite; }
+.d-sparkle-c { left: -36px;  bottom: -30px; width: 22px; height: 22px; fill: var(--lav); animation: twinkle 2.6s steps(1) 1.6s infinite; }
+.d-heart-a   { left: -44px;  top: 46%;    width: 26px; height: 22px; fill: #f7b3c2; animation: bob 3s steps(4) infinite alternate; }
+.d-heart-b   { right: -46px; bottom: -26px; width: 24px; height: 20px; fill: var(--mint); animation: bob 3s steps(4) .8s infinite alternate; }
+.d-drop      { right: -40px; top: 52%;    width: 20px; height: 26px; fill: #bcd9f4; animation: bob 3.4s steps(4) infinite alternate; }
+
+@keyframes twinkle {
+  0%, 55%   { opacity: 1; }
+  56%, 100% { opacity: .25; }
+}
+
+@keyframes bob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-8px); }
+}
+
+/* Dar ekranda dışarı taşmasın */
+@media (max-width: 1000px) {
+  .deco { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deco { animation: none !important; }
 }

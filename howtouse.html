@@ -13,6 +13,26 @@
 
 <body>
 
+    <!-- Süs şekilleri (ekranda görünmez, aşağıda <use> ile çağrılır) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="px-sparkle" viewBox="0 0 7 7">
+                <rect x="3" y="0" width="1" height="2"/><rect x="2" y="2" width="3" height="1"/>
+                <rect x="0" y="3" width="7" height="1"/><rect x="2" y="4" width="3" height="1"/>
+                <rect x="3" y="5" width="1" height="2"/>
+            </symbol>
+            <symbol id="px-heart" viewBox="0 0 7 6">
+                <rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/>
+                <rect x="0" y="1" width="7" height="2"/><rect x="1" y="3" width="5" height="1"/>
+                <rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/>
+            </symbol>
+            <symbol id="px-drop" viewBox="0 0 7 9">
+                <rect x="3" y="0" width="1" height="2"/><rect x="2" y="2" width="3" height="2"/>
+                <rect x="1" y="4" width="5" height="3"/><rect x="2" y="7" width="3" height="1"/>
+            </symbol>
+        </defs>
+    </svg>
+
     <!-- Üst kısım (ana sayfayla aynı) -->
     <header class="site-header">
         <a href="howtouse.html" class="header-link">
@@ -31,115 +51,231 @@
     <main class="page">
 
         <p class="doc-intro">
-            Fotoğraf seç, boyalarını işaretle, resimde bir noktaya çift tıkla. Sana o rengin boya formülünü verelim.
+            <span>Fotoğraf seç, boyalarını işaretle, resimde bir noktaya çift tıkla. Sana o rengin boya formülünü verelim.</span>
+            <span class="intro-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </p>
 
         <div class="doc-grid">
 
-            <!-- Sol üst: adım listesi -->
-            <section class="doc-win">
-                <h2 class="box-header">Nasıl kullanılır</h2>
-                <div class="box-body">
-                    <ol class="step-list">
-                        <li>
-                            <strong>Resmini seç</strong>
-                            Soldaki pencerede <b>Resim seç</b>'e tıkla. Başka resim eklemek için <b>+</b> işaretini
-                            kullan,
-                            her resim ayrı sekmede açılır. <b>Resmi kapat</b> açık olan resmi kapatır.
-                        </li>
-                        <li>
-                            <strong>Boyalarını seç</strong>
-                            <b>Boyalarım</b> kutusunda boya türünü ve elindeki renkleri işaretle.
-                            Formüller sadece seçtiğin boyalarla hesaplanır.
-                        </li>
-                        <li>
-                            <strong>Resimden renk seç</strong>
-                            Fareyi resmin üstüne getirince renk kodu görünür. İstediğin noktaya <b>çift tıkla</b>,
-                            renk alttaki <b>Seçilen renkler</b> kutusuna kart olarak eklenir.
-                        </li>
-                        <li>
-                            <strong>Kartı oku</strong>
-                            Solda gerçek renk, sağda yapılabilecek karışım var. Altında renk kodu, benzerlik yüzdesi
-                            ve formül (ml ve parça) yazar. Sağ üstteki kutudan toplam ml miktarını değiştirebilirsin.
-                            <b>×</b> kartı kaldırır.
-                        </li>
-                        <li>
-                            <strong>Önerilere bak</strong>
-                            Benzerlik %75'in altındaysa kartın altında kırmızı bir kutu çıkar:
-                            renge daha çok yaklaşmak için almanı önerdiğimiz boyalar.
-                        </li>
-                    </ol>
-                </div>
-            </section>
+            <!-- ===== SOL SÜTUN: adımlar + gizlilik ===== -->
+            <div class="doc-col">
 
-            <!-- Sağ üst: benzerlik yüzdesi kartları -->
-            <section class="doc-win">
-                <h2 class="box-header">Benzerlik yüzdesi ne demek?</h2>
-                <div class="box-body">
-                    <div class="tiers">
-                        <div class="tier tier-great">
-                            <div class="tier-top">%90+</div>
-                            <div class="tier-body"><strong>Çok yakın</strong>Gözle neredeyse ayırt edilemez.</div>
-                        </div>
-                        <div class="tier tier-good">
-                            <div class="tier-top">%75-89</div>
-                            <div class="tier-body"><strong>Yakın</strong>Aynı renk, küçük bir ton farkı olabilir.</div>
-                        </div>
-                        <div class="tier tier-mid">
-                            <div class="tier-top">%50-74</div>
-                            <div class="tier-body"><strong>Biraz farklı</strong>Aynı renk ailesinde, fark belli olur.
-                                Öneri kutusuna bak.</div>
-                        </div>
-                        <div class="tier tier-bad">
-                            <div class="tier-top">%0-49</div>
-                            <div class="tier-body"><strong>Uzak</strong>Elindeki boyalarla bu renk yapılamıyor.</div>
-                        </div>
+                <!-- Sol üst: adım listesi -->
+                <section class="doc-win">
+                    <h2 class="box-header">Nasıl kullanılır</h2>
+                    <div class="box-body">
+                        <ol class="step-list">
+                            <li>
+                                <strong>Resmini seç</strong>
+                                Soldaki pencerede <b>Resim seç</b>'e tıkla. Başka resim eklemek için <b>+</b> işaretini
+                                kullan,
+                                her resim ayrı sekmede açılır. <b>Resmi kapat</b> açık olan resmi kapatır.
+                            </li>
+                            <li>
+                                <strong>Boyalarını seç</strong>
+                                <b>Boyalarım</b> kutusunda boya türünü ve elindeki renkleri işaretle.
+                                Formüller sadece seçtiğin boyalarla hesaplanır.
+                            </li>
+                            <li>
+                                <strong>Resimden renk seç</strong>
+                                Fareyi resmin üstüne getirince renk kodu görünür. İstediğin noktaya <b>çift tıkla</b>,
+                                renk alttaki <b>Seçilen renkler</b> kutusuna kart olarak eklenir.
+                            </li>
+                            <li>
+                                <strong>Kartı oku</strong>
+                                Solda gerçek renk, sağda yapılabilecek karışım var. Altında renk kodu, benzerlik yüzdesi
+                                ve formül (ml ve parça) yazar. Sağ üstteki kutudan toplam ml miktarını değiştirebilirsin.
+                                <b>×</b> kartı kaldırır.
+                            </li>
+                            <li>
+                                <strong>Önerilere bak</strong>
+                                Benzerlik %75'in altındaysa kartın altında kırmızı bir kutu çıkar:
+                                renge daha çok yaklaşmak için almanı önerdiğimiz boyalar.
+                            </li>
+                        </ol>
                     </div>
-                </div>
-            </section>
+                </section>
 
-            <!-- Sol alt: sarı alan, bilgilerin saklanması -->
-            <section class="doc-win note">
-                <h2 class="box-header">Bilgilerim nerede saklanıyor?</h2>
-                <div class="box-body">
-                    <p>
-                        Seçtiğin fotoğraflar hiçbir sunucuya yüklenmez ve kimseye gönderilmez.
-                        Resmi okuma, renk seçme ve karışım hesabının tamamı senin tarayıcında, kendi bilgisayarında
-                        yapılır.
-                    </p>
-                    <p>
-                        Resimler, boyalar ve oluşan kartlar şu an kalıcı olarak kaydedilmez.
-                        Sayfayı yenilediğinde ya da kapattığında hepsi silinir.
-                        Bir formülü saklamak istiyorsan bir yere not al.
-                    </p>
-                </div>
-            </section>
+                <!-- Sol alt: bilgilerin saklanması -->
+                <section class="doc-win note">
+                    <h2 class="box-header">Bilgilerim nerede saklanıyor?</h2>
+                    <div class="box-body">
+                        <ul class="shutdown-list">
+                            <li>Seçtiğin fotoğraflar hiçbir sunucuya yüklenmez ve kimseye gönderilmez.</li>
+                            <li>Resmi okuma, renk seçme ve karışım hesabı senin tarayıcında, kendi bilgisayarında yapılır.</li>
+                            <li>Resimler, boyalar ve kartlar kalıcı kaydedilmez. Sayfayı yenileyince ya da kapatınca hepsi silinir.</li>
+                            <li>Bir formülü saklamak istiyorsan bir yere not al.</li>
+                        </ul>
+                    </div>
+                </section>
 
-            <!-- Sağ alt: bilmen gerekenler -->
-            <section class="doc-win">
-                <h2 class="box-header">Bilmen gerekenler</h2>
-                <div class="box-body">
-                    <ul class="check-list">
-                        <li>Karışımlar yaklaşıktır. Ekrandaki renkle gerçek boya birebir aynı olmaz, önce küçük bir
-                            deneme karışımı yap.</li>
-                        <li>Formüller, uygulaması kolay kalsın diye en fazla 4 boya ve toplam 8 parça kullanır.</li>
-                        <li>Gölge ya da parlama olan yerlerde renk farklı görünür. Mümkünse düz bir bölgeye çift tıkla.
-                        </li>
-                        <li>Noktanın rengi, tıkladığın yerin çevresindeki küçük bir alanın ortalamasıdır.</li>
-                        <li>Boya türü (akrilik ya da yağlı) şimdilik sadece seçiliyor, formülü değiştirmiyor.</li>
-                    </ul>
-                </div>
-            </section>
+            </div>
+
+            <!-- ===== SAĞ SÜTUN: benzerlik + geri butonu + bilmen gerekenler ===== -->
+            <div class="doc-col">
+
+                <!-- Sağ üst: benzerlik yüzdesi -->
+                <section class="doc-win">
+                    <h2 class="box-header">Benzerlik yüzdesi ne demek?</h2>
+                    <div class="box-body">
+
+                        <div class="battery-list">
+
+                            <div class="battery-item">
+                                <div class="battery-info">
+                                    <strong>Çok yakın</strong>
+                                    <span>%90+</span>
+                                </div>
+                                <div class="battery">
+                                    <div class="battery-fill battery-great">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                                <p>Gözle neredeyse ayırt edilemez.</p>
+                            </div>
+
+                            <div class="battery-item">
+                                <div class="battery-info">
+                                    <strong>Yakın</strong>
+                                    <span>%75–89</span>
+                                </div>
+                                <div class="battery">
+                                    <div class="battery-fill battery-good">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                                <p>Aynı renk, küçük bir ton farkı olabilir.</p>
+                            </div>
+
+                            <div class="battery-item">
+                                <div class="battery-info">
+                                    <strong>Biraz farklı</strong>
+                                    <span>%50–74</span>
+                                </div>
+                                <div class="battery">
+                                    <div class="battery-fill battery-mid">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                                <p>Aynı renk ailesinde, fark belli olur.</p>
+                            </div>
+
+                            <div class="battery-item">
+                                <div class="battery-info">
+                                    <strong>Uzak</strong>
+                                    <span>%0–49</span>
+                                </div>
+                                <div class="battery">
+                                    <div class="battery-fill battery-bad">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                                <p>Elindeki boyalarla bu renk yapılamıyor.</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- İki kutunun arasındaki buton -->
+                <a class="pick doc-back" href="index.html">← Uygulamaya dön</a>
+
+                <!-- Sağ alt: bilmen gerekenler -->
+                <section class="doc-win">
+                    <h2 class="box-header">Bilmen gerekenler</h2>
+                    <div class="box-body">
+                        <div class="floppy-row">
+                            <div class="floppy"><b>en fazla 4 boya</b></div>
+                            <div class="floppy"><b>toplam 8 parça</b></div>
+                            <div class="floppy"><b>önce küçük deneme</b></div>
+                        </div>
+                        <ul class="check-list">
+                            <li>Karışımlar yaklaşıktır. Ekrandaki renkle gerçek boya birebir aynı olmaz.</li>
+                            <li>Gölge ya da parlama olan yerlerde renk farklı görünür. Mümkünse düz bir bölgeye çift tıkla.</li>
+                            <li>Noktanın rengi, tıkladığın yerin çevresindeki küçük bir alanın ortalamasıdır.</li>
+                            <li>Boya türü (akrilik ya da yağlı) şimdilik sadece seçiliyor, formülü değiştirmiyor.</li>
+                        </ul>
+                    </div>
+
+
+
+                    <div class="art-decor">
+
+                        <!-- Boya tüpü -->
+                        <svg class="pixel-icon tube" viewBox="0 0 16 16">
+                            <rect x="6" y="1" width="4" height="2"/>
+                            <rect x="5" y="3" width="6" height="2"/>
+                            <rect x="4" y="5" width="8" height="7"/>
+                            <rect x="5" y="12" width="6" height="2"/>
+                            <rect x="6" y="14" width="4" height="1"/>
+                            <rect x="7" y="7" width="2" height="2" fill="#e8edfa"/>
+                        </svg>
+
+                        <!-- Fırça -->
+                        <svg class="pixel-icon" viewBox="0 0 16 16">
+                            <rect x="10" y="1" width="3" height="3"/>
+                            <rect x="8" y="4" width="3" height="3"/>
+                            <rect x="6" y="7" width="3" height="3"/>
+                            <rect x="4" y="10" width="3" height="3"/>
+                            <rect x="2" y="12" width="3" height="3"/>
+                        </svg>
+
+                        <!-- Palet -->
+                        <svg class="pixel-icon" viewBox="0 0 16 16">
+                            <rect x="4" y="2" width="8" height="2"/>
+                            <rect x="2" y="4" width="12" height="2"/>
+                            <rect x="1" y="6" width="13" height="5"/>
+                            <rect x="3" y="11" width="9" height="2"/>
+                            <rect x="10" y="8" width="4" height="3" fill="#e8edfa"/>
+                            <rect x="4" y="5" width="2" height="2" fill="#e8edfa"/>
+                            <rect x="9" y="5" width="2" height="2" fill="#e8edfa"/>
+                        </svg>
+
+                        <!-- Boya kalemi -->
+                        <svg class="pixel-icon" viewBox="0 0 16 16">
+                            <rect x="7" y="1" width="3" height="2"/>
+                            <rect x="6" y="3" width="5" height="9"/>
+                            <rect x="7" y="12" width="3" height="2"/>
+                            <rect x="8" y="14" width="1" height="1"/>
+                        </svg>
+
+                        <!-- Tuval -->
+                        <svg class="pixel-icon" viewBox="0 0 16 16">
+                            <rect x="2" y="1" width="12" height="2"/>
+                            <rect x="1" y="3" width="2" height="9"/>
+                            <rect x="13" y="3" width="2" height="9"/>
+                            <rect x="2" y="12" width="12" height="2"/>
+                            <rect x="4" y="5" width="3" height="3"/>
+                            <rect x="7" y="8" width="3" height="2"/>
+                            <rect x="10" y="5" width="2" height="3"/>
+                        </svg>
+
+                    </div>
+                </section>
+
+            </div>
+
+
+            <!-- Süsler: sadece görsel, tıklanmaz -->
+            <svg class="deco d-sparkle-a" aria-hidden="true"><use href="#px-sparkle"/></svg>
+            <svg class="deco d-sparkle-b" aria-hidden="true"><use href="#px-sparkle"/></svg>
+            <svg class="deco d-sparkle-c" aria-hidden="true"><use href="#px-sparkle"/></svg>
+            <svg class="deco d-heart-a" aria-hidden="true"><use href="#px-heart"/></svg>
+            <svg class="deco d-heart-b" aria-hidden="true"><use href="#px-heart"/></svg>
+            <svg class="deco d-drop" aria-hidden="true"><use href="#px-drop"/></svg>
 
         </div>
-
-        <a class="pick doc-back" href="index.html">← Uygulamaya dön</a>
 
     </main>
 
     <!-- Alt kısım (ana sayfayla aynı) -->
     <footer class="site-footer">
-        <!-- footer içeriği buraya -->
+        <span>Color Founder ile hazırlandı</span>
     </footer>
 
 </body>
