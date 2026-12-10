@@ -60,7 +60,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-image: url("naturee.gif");
+  background: rgba(1, 44, 70, 0.823);
+  /*background-image: url("naturee.gif");*/
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -787,6 +788,49 @@ body {
   height: 12px;
   border: 2px solid var(--danger);
 }
+
+
+
+
+.header-link {
+  position: relative;
+}
+
+.reviews-link::after  {
+  content: "Yakında gelecek :)";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -5px);
+  margin-top: 8px;
+  padding: 7px 12px;
+  background: var(--tab-bg);
+  color: var(--tab-active-text);
+  border: 1px solid var(--border);
+  box-shadow: 2px 2px 0 var(--shadow);
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 100;
+
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease,
+              visibility 0.25s ease;
+}
+
+.header-link:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+
+
+
+
+
+
+
 
 /* =========================================================
    nasıl kullanılır sayfası
@@ -1529,7 +1573,7 @@ body {
 
 :root {
   --lav: #cfc3f5;
-  --mint: #bde8dc;
+  --mint: #bdd5e8;
   --ice: #f4f6ff;
   --line: #8fa0cf;
 }
@@ -2160,4 +2204,150 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .deco { animation: none !important; }
+}
+
+
+
+
+/* =========================================================
+   footter: sayfanın en altında, kutuların altında
+   ========================================================= */
+
+
+/* ========== FOOTER ========== */
+
+.site-footer {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 30px;
+  width: 100%;
+  padding: 35px 8% 20px;
+  box-sizing: border-box;
+}
+
+/* Footer sütunları */
+.footer-brand,
+.footer-links,
+.footer-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* Marka */
+.footer-brand h2 {
+  margin: 0;
+}
+
+.footer-brand p,
+.footer-brand span {
+  max-width: 300px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Bağlantılar */
+.footer-links a,
+.footer-contact a {
+  text-decoration: none;
+  color:var(--tab-text)
+}
+
+/* İş birliği */
+.footer-contact h3 {
+  margin: 0;
+}
+.footer-contact span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-contact span a {
+  margin-left: 3px;
+  font-size: 16px;
+}
+
+/* Alt bilgi */
+.footer-bottom {
+  grid-column: 1 / -1;
+  border-top: 1px dashed rgba(0, 0, 0, 0.3);
+  margin-top: 10px;
+  padding-top: 12px;
+  text-align: center;
+}
+
+.footer-bottom p,
+.footer-bottom small {
+  display: block;
+  margin: 5px 0;
+}
+
+/* Mobil görünüm */
+@media (max-width: 650px) {
+  .site-footer {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .footer-bottom {
+    grid-column: 1;
+  }
+}
+
+
+/* Sayfa açılış animasyonu */
+@keyframes pageOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Sayfadaki ana bölümler */
+header,
+main,
+section,
+footer {
+  animation: pageOpen 0.8s ease-out both;
+}
+
+/* Bölümlerin sırayla açılması */
+header {
+  animation-delay: 0.1s;
+}
+
+main {
+  animation-delay: 0.2s;
+}
+
+section:nth-of-type(1) {
+  animation-delay: 0.3s;
+}
+
+section:nth-of-type(2) {
+  animation-delay: 0.45s;
+}
+
+section:nth-of-type(3) {
+  animation-delay: 0.6s;
+}
+
+footer {
+  animation-delay: 0.75s;
+}
+
+/* Hareket hassasiyeti ayarı */
+@media (prefers-reduced-motion: reduce) {
+  header,
+  main,
+  section,
+  footer {
+    animation: none;
+  }
 }
